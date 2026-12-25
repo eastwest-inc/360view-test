@@ -4,9 +4,9 @@
 <script type="module">
 const say = t => { document.querySelector('#m').textContent = t; }, un = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); addEventListener('hashchange', () => location.reload());
 let key; try { key = await crypto.subtle.importKey('raw', un(location.hash.slice(1)), 'AES-GCM', false, ['decrypt']); } catch { }
-const open = async id => { const r = await fetch('d/' + id + '.bin'); if (!r.ok) throw new Error('読めないファイルがあります'); const b = await r.arrayBuffer(); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); };
+const open = async (u, o) => { const r = await fetch('d/' + u, o); if (!r.ok) throw new Error('読めないファイルがあります'); const b = await r.arrayBuffer(); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); };
 if (!key) say('このページは、鍵の付いたリンクから開いてください'); else try {
-  const { html, js, map } = JSON.parse(new TextDecoder().decode(await open('000'))), d = new DOMParser().parseFromString(html, 'text/html'), s = document.createElement('script');
-  window.__read = p => open(map[p]); document.title = d.title; document.querySelector('style').replaceWith(...d.querySelectorAll('head style')); document.body.replaceWith(document.adoptNode(d.body)); s.type = 'module'; s.textContent = js; document.body.append(s);
+  const text = async (...a) => new TextDecoder().decode(await open(...a)), { html, map } = JSON.parse(await text('000.bin', { cache: 'no-cache' })), d = new DOMParser().parseFromString(html, 'text/html'), s = document.createElement('script');
+  window.__read = p => open(map[p]); document.title = d.title; document.querySelector('style').replaceWith(...d.querySelectorAll('head>style')); document.body.replaceWith(document.adoptNode(d.body)); s.type = 'module'; s.textContent = await text(map['app.js']); document.body.append(s);
 } catch (e) { say(e.name === 'OperationError' ? '鍵が合いません。リンクが途中で切れていないか、確かめてください' : '読み込めませんでした。電波の良い所で、開き直してください'); }
 </script></body></html>
