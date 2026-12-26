@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#322f27"><link rel="icon" href="data:,"><title>表示の確認</title>
+<style>html{background:#322f27;color:#e9e5da;font:15px/1.8 Helvetica,Arial,"Meiryo","メイリオ","Hiragino Sans",sans-serif}#m{min-height:100svh;display:grid;place-content:center;text-align:center;padding:24px;margin:0}</style></head><body><p id="m">読み込んでいます</p>
+<script type="module">
+const say = t => { document.querySelector('#m').textContent = t; }, un = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); addEventListener('hashchange', () => location.reload());
+let key; try { key = await crypto.subtle.importKey('raw', un(location.hash.slice(1)), 'AES-GCM', false, ['decrypt']); } catch { }
+const open = async (u, o) => { const r = await fetch('d/' + u, o); if (!r.ok) throw new Error('読めないファイルがあります'); const b = await r.arrayBuffer(); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); };
+if (!key) say('このページは、鍵の付いたリンクから開いてください'); else try {
+  const text = async (...a) => new TextDecoder().decode(await open(...a)), { html, map } = JSON.parse(await text('000.bin', { cache: 'no-cache' })), d = new DOMParser().parseFromString(html, 'text/html'), s = document.createElement('script');
+  window.__read = p => open(map[p]); document.title = d.title; document.querySelector('style').replaceWith(...d.querySelectorAll('head>style')); document.body.replaceWith(document.adoptNode(d.body)); s.type = 'module'; s.textContent = await text(map['app.js']); document.body.append(s);
+} catch (e) { say(e.name === 'OperationError' ? '鍵が合いません。リンクが途中で切れていないか、確かめてください' : '読み込めませんでした。電波の良い所で、開き直してください'); }
+</script></body></html>
